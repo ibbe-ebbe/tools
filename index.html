@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools</title>
+<script>
+let t;
+try { t = localStorage.getItem('theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#141a2a;--mute:#5d6780;--line:#e1e5ef;--accent:#4f46e5;--glow:#4f46e522;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0e17;--card:#151a28;--text:#eef1f8;--mute:#98a2bb;--line:#262d40;--accent:#8b85ff;--glow:#8b85ff30;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(700px 320px at 50% -80px,var(--glow),transparent),var(--bg);background-repeat:no-repeat}
+main{max-width:920px;margin:auto;padding:28px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{margin:0;font-size:1.8rem;letter-spacing:-.02em}
+#theme{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.2rem;cursor:pointer}
+#q{width:100%;font:inherit;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none;margin-bottom:8px}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+#msg{color:var(--mute);text-align:center}
+#list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#list a{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+#list a:hover,#list a:focus-visible{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 28px var(--glow);outline:none}
+.icon{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:1.2rem;color:#fff;background:linear-gradient(135deg,#6366f1,#06b6d4)}
+#list a div:last-child{min-width:0}
+#list strong{display:block;overflow-wrap:anywhere}
+#list p{margin:4px 0 0;color:var(--mute);font-size:.92rem;overflow-wrap:anywhere}
+small{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:99px;font-size:.75rem;color:#b45309;background:#f59e0b26}
+[data-theme=dark] small{color:#fbbf24}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Tools</h1><button id="theme" type="button" aria-label="Switch light or dark mode">◐</button></header>
+<input id="q" type="search" placeholder="Search tools">
+<p id="msg">Loading…</p>
+<div id="list"></div>
+</main>
+<script>
+const SHEET = '17HrNCeMLVYrvn93dxVIn7BaTMJmPiuDgJq5xHLvJGjw';
+const PRIVATE = false;
+const $ = id => document.getElementById(id);
+let items = [];
+
+function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+
+function render() {
+  const q = $('q').value.toLowerCase();
+  const shown = items.filter(i => (i.title + ' ' + i.description).toLowerCase().includes(q));
+  $('list').replaceChildren(...shown.map(i => {
+    const a = el('a', '');
+    a.href = /^https?:\/\//i.test(i.url) ? i.url : 'https://' + i.url;
+    const box = el('div', '');
+    const icon = el('div', i.title.charAt(0).toUpperCase());
+    icon.className = 'icon';
+    box.append(el('strong', i.title), el('p', i.description));
+    a.append(icon, box);
+    if (PRIVATE && i.type === 'private') box.append(el('small', 'Private'));
+    return a;
+  }));
+  $('msg').textContent = shown.length ? '' : 'No tools found';
+}
+
+function show(data) {
+  if (data.status === 'error') { $('msg').textContent = 'Could not load the list'; return; }
+  const head = data.table.cols.map(c => c.label.trim().toLowerCase());
+  items = data.table.rows.map(r => {
+    const get = n => String(r.c[head.indexOf(n)]?.v ?? '').trim();
+    return { title: get('title'), description: get('description'), url: get('url'), type: get('type').toLowerCase() };
+  }).filter(i => i.title && i.url && (PRIVATE || i.type !== 'private'));
+  render();
+}
+
+$('q').oninput = render;
+$('theme').onclick = () => {
+  const d = document.documentElement.dataset;
+  d.theme = d.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', d.theme); } catch (e) {}
+};
+const s = document.createElement('script');
+s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?headers=1&tqx=responseHandler:show';
+s.onerror = () => { $('msg').textContent = 'Could not load the list'; };
+document.body.append(s);
+</script>
+</body>
+</html>
