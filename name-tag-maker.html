@@ -95,6 +95,23 @@ header #down,#down{background:var(--grad);color:#fff;border:0}
 #nav button.on{color:var(--ink)}
 #nav button.on i,#sheet #quick button.on,#sheet #way button.on,#sheet #cut button.on,#sheet #lab button.on,#view button.on,#sheet #bold.on,#sheet #italic.on,#sheet #gfonts button.on{background:var(--grad);border-color:transparent;color:#fff}
 #designs button{overflow:hidden}
+#view{display:none}
+body[data-step="3"] #sheet{height:36%}
+#steps{display:flex;gap:6px;padding:0 12px 4px}
+#steps span{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--sub);border-top:5px solid var(--line);border-radius:3px;padding-top:4px}
+#steps span.on{color:var(--ink);border-color:#06b6d4}#steps span.past{border-color:#6366f1}
+#title{font-size:19px;margin-bottom:10px}
+#sub{display:none;gap:6px;margin-bottom:10px}body[data-step="2"] #sub{display:flex}
+#sheet #sub button{flex:1}#sheet #sub button.on{background:var(--grad);border-color:transparent;color:#fff}
+#stage{min-height:110px}
+#notice{display:none;margin:6px 12px}body[data-step="3"] #notice{display:block}
+#nav{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#nav button{flex:1;height:52px;font-size:18px;font-weight:800;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+#nav #next,#nav #down{background:var(--grad);color:#fff;border:0;flex:1.6}
+body[data-step="1"] #back,body[data-step="1"] #down,body[data-step="1"] #share,body[data-step="2"] #down,body[data-step="2"] #share,body[data-step="3"] #next{display:none}
+#done{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:9}#done[hidden]{display:none}
+#done>div{background:var(--card);color:var(--ink);border-radius:24px;padding:24px;width:80%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#done button{border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#done #again{background:var(--grad);color:#fff;border:0}
 header{gap:8px}header span{white-space:nowrap;font-size:22px}header div{gap:6px;align-items:center}
 header div button{height:42px;font-size:15px;padding:0 11px;white-space:nowrap}
 header div #theme{width:42px;padding:0;font-size:20px}
@@ -102,8 +119,8 @@ header div #theme{width:42px;padding:0;font-size:20px}
 <style id="pagesize">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
-<header><span>Name Tags</span><div><button id="theme" aria-label="Light or dark">◐</button><button id="share">Share</button><button id="down">⬇ Download</button></div></header>
-<p id="notice">Download or Share records the words on your tags for the page owner.</p>
+<header><span>Name Tags</span><div><button id="theme" aria-label="Light or dark">◐</button></div></header>
+<div id="steps"><span>1. Write</span><span>2. Decorate</span><span>3. Finish</span></div>
 <main id="stage">
  <div id="view"><button data-v="tag" class="on">One tag</button><button data-v="paper">Paper</button></div>
  <div id="bigbox"></div>
@@ -111,6 +128,8 @@ header div #theme{width:42px;padding:0;font-size:20px}
  <div id="info"></div>
 </main>
 <div id="sheet">
+ <h2 id="title"></h2>
+ <div class="row" id="sub"><button data-t="designs" class="on">Designs</button><button data-t="font">Letters</button><button data-t="photo">Photo</button></div>
  <section data-t="designs"><b>Pick a design</b><div id="designs"></div></section>
  <section data-t="words" class="on">
   <div id="kids"></div>
@@ -142,9 +161,9 @@ header div #theme{width:42px;padding:0;font-size:20px}
   <div class="row" id="cut"><button data-c="dash" class="on">Yes</button><button data-c="none">No</button></div>
  </section>
 </div>
-<nav id="nav">
- <button data-t="designs"><i>▦</i>Designs</button><button data-t="words" class="on"><i>T</i>Words</button><button data-t="font"><i>Aa</i>Font</button><button data-t="photo"><i>▣</i>Photo</button><button data-t="paper"><i>▤</i>Paper</button>
-</nav>
+<p id="notice">Download or Share records the words on your tags for the page owner.</p>
+<nav id="nav"><button id="back">‹ Back</button><button id="share">Share</button><button id="down">⬇ Download</button><button id="next">Next ›</button></nav>
+<div id="done" hidden><div><h2>🎉 Done!</h2><p>Your tags are ready.</p><button id="again">Make another</button><button id="close">Go back</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let showLabels=true;
@@ -182,7 +201,7 @@ function render(){
   });
   page.insertAdjacentHTML('beforeend',lines(cols,rows,W,H,ox,oy));
  }
- $('info').textContent=list.length?`${list.length} tags on ${n} paper(s). Tap Download PDF or Share.`:'Type a name to see your tags.';
+ $('info').textContent=list.length?`${list.length} tags on ${n} paper(s).`:'Type a name to see your tags.';
  fit();
  showBig();
 }
@@ -201,7 +220,7 @@ function lines(cols,rows,W,H,ox,oy){
 
 function fit(){
  document.querySelectorAll('.wrap').forEach(w=>{
-  const p=w.firstChild,k=Math.min(1,(document.documentElement.clientWidth-16)/p.offsetWidth);
+  const p=w.firstChild,k=Math.min(1,(document.documentElement.clientWidth-16)/p.offsetWidth,Math.max(120,$('stage').clientHeight-56)/p.offsetHeight);
   p.style.transform=`scale(${k})`;
   w.style.width=p.offsetWidth*k+'px';w.style.height=p.offsetHeight*k+'px';
  });
@@ -252,6 +271,7 @@ choose('cut',d=>cut=d.c);
 // Paste your Google Form PRE-FILLED link between the quotes
 const FORM_LINK='https://docs.google.com/forms/d/e/1FAIpQLSeYOSpeynK1DbVDjdOkUMsoT0v4_xGVwrlG6TFV2NHWk6HkVA/viewform?usp=pp_url&entry.762440045=test';
 function record(){
+ showDone();
  if(!FORM_LINK.includes('entry.'))return;
  const u=new URL(FORM_LINK),id=[...u.searchParams.keys()].find(k=>k.startsWith('entry.'));
  const kids=[...document.querySelectorAll('.kid')].map(k=>[...k.querySelectorAll('input')].map(i=>i.value.trim())).filter(v=>v[0]);
@@ -471,14 +491,31 @@ function showBig(){
  box.style.width=w*k+'px';box.style.height=h*k+'px';box.appendChild(c);
 }
 window.addEventListener('resize',showBig);
-function tab(name){
- document.querySelectorAll('#nav button,#sheet section').forEach(x=>x.classList.toggle('on',x.dataset.t===name));
- $('sheet').scrollTop=0;
+let step=1,deco='designs';
+function go(n){
+ step=n;document.body.dataset.step=n;
+ const show=n===1?'words':n===2?deco:'paper';
+ document.querySelectorAll('#sheet section').forEach(x=>x.classList.toggle('on',x.dataset.t===show));
+ document.querySelectorAll('#steps span').forEach((x,i)=>x.className=i+1===n?'on':i+1<n?'past':'');
+ document.querySelectorAll('#sub button').forEach(x=>x.classList.toggle('on',x.dataset.t===deco));
+ $('title').textContent=['What goes on the tag?','Make it pretty','Check your tags'][n-1];
+ $('stage').classList.toggle('paper',n===3);$('sheet').scrollTop=0;render();
 }
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t);};
-$('view').onclick=e=>{const v=e.target.dataset.v;if(!v)return;
- $('stage').classList.toggle('paper',v==='paper');
- $('view').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));render();};
+const hasName=()=>document.querySelector('.kid input').value.trim();
+$('next').onclick=()=>{
+ if(!hasName()){alert('Type a name first.');return document.querySelector('.kid input').focus();}
+ document.activeElement.blur();go(step+1);
+};
+$('back').onclick=()=>go(step-1);
+$('steps').onclick=e=>{const i=[...$('steps').children].indexOf(e.target);if(i>=0&&(i===0||hasName()))go(i+1);};
+$('sub').onclick=e=>{const b=e.target.closest('button');if(b){deco=b.dataset.t;go(2);}};
+function showDone(){setTimeout(()=>$('done').hidden=false,600);}
+$('close').onclick=()=>$('done').hidden=true;
+$('again').onclick=()=>{
+ document.querySelectorAll('.kid input').forEach(x=>x.value='');$('remove').onclick();$('done').hidden=true;go(1);
+};
+// keep the preview visible when the keyboard is open
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{document.body.style.height=visualViewport.height+'px';window.scrollTo(0,0);render();});
 $('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('count').value=b.textContent;$('count').oninput();};
 $('count').addEventListener('input',()=>$('quick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.textContent===$('count').value)));
 $('quick').addEventListener('click',()=>$('count').dispatchEvent(new Event('input')));
@@ -515,7 +552,7 @@ setTheme();
 $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';setTheme();try{localStorage.setItem('theme',theme);}catch(e){}};
 
 grid=layout(total());
-render();
+go(1);
 </script>
 </body>
 </html>
