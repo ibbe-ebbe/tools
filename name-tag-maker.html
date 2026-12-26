@@ -96,6 +96,9 @@ header #down,#down{background:var(--grad);color:#fff;border:0}
 #nav button.on i,#sheet #quick button.on,#sheet #way button.on,#sheet #cut button.on,#sheet #lab button.on,#view button.on,#sheet #bold.on,#sheet #italic.on,#sheet #gfonts button.on{background:var(--grad);border-color:transparent;color:#fff}
 #designs button{overflow:hidden}
 #view{display:none}
+#dvfonts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:230px;overflow:auto}
+#dvfonts span{display:block;font-size:22px;direction:rtl}#dvfonts small{display:block;font-size:11px}
+#sheet #dvfonts button.on{background:var(--grad);border-color:transparent;color:#fff}
 #pages,#bigbox,#ed,input[type=range]{direction:ltr}
 :root[lang=dv] body{font-family:"Noto Sans Thaana",-apple-system,system-ui,sans-serif}
 header div #langbtn{width:auto;padding:0 14px}
@@ -118,6 +121,10 @@ body[data-step="1"] #back,body[data-step="1"] #down,body[data-step="1"] #share,b
 header{gap:8px}header span{white-space:nowrap;font-size:22px}header div{gap:6px;align-items:center}
 header div button{height:42px;font-size:15px;padding:0 11px;white-space:nowrap}
 header div #theme{width:42px;padding:0;font-size:20px}
+/* the whole site shows Thaana in Faruma; English is unchanged */
+@font-face{font-family:"ui-faruma";src:url("fonts/Faruma_Regular.ttf");unicode-range:U+0780-07BF,U+060C,U+061F;size-adjust:110%}
+body,:root[lang=dv] body,input,select,textarea,button{font-family:"ui-faruma",-apple-system,system-ui,sans-serif}
+.tag,.big{font-family:var(--f,"ui-faruma",system-ui),sans-serif}
 </style>
 <style id="pagesize">@page{size:A4 portrait;margin:0}</style>
 </head>
@@ -143,6 +150,9 @@ header div #theme{width:42px;padding:0;font-size:20px}
  <section data-t="font">
   <label>Letter colour<input type="color" id="color" value="#000000"></label>
   <div class="row"><button id="bold" style="font-weight:800">Bold</button><button id="italic" style="font-style:italic">Italic</button></div>
+  <b>Dhivehi fonts</b>
+  <div id="dvfonts"></div>
+  <b>English fonts</b>
   <div id="gfonts"></div>
   <div class="row"><input id="other" placeholder="Other Google font name" aria-label="Other font name"><button id="addfont" style="width:auto">Add</button></div>
  </section>
@@ -164,13 +174,13 @@ header div #theme{width:42px;padding:0;font-size:20px}
   <div class="row" id="cut"><button data-c="dash" class="on">Yes</button><button data-c="none">No</button></div>
  </section>
 </div>
-<p id="notice">Download or Share records the words on your tags for the page owner.</p>
+
 <nav id="nav"><button id="back">‹ Back</button><button id="share">Share</button><button id="down">⬇ Download</button><button id="next">Next ›</button></nav>
 <div id="done" hidden><div><h2>🎉 Done!</h2><p>Your tags are ready.</p><button id="again">Make another</button><button id="close">Go back</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let showLabels=true;
-const DV={"Name Tags": "ނަންކަރުދާސް", "1. Write": "1. ލިޔުން", "2. Decorate": "2. ޒީނަތް", "3. Finish": "3. ނިންމުން", "What goes on the tag?": "ނަންކަރުދާހުގައި ލިޔާނީ ކޮން އެއްޗެއް؟", "Make it pretty": "ރީތިކޮށްލާ", "Check your tags": "ނަންކަރުދާސްތައް ޗެކްކުރޭ", "Name": "ނަން", "Index number": "އިންޑެކްސް ނަންބަރު", "Index": "އިންޑެކްސް", "Class": "ކްލާސް", "School": "ސްކޫލް", "Parent mobile": "ބެލެނިވެރިޔާގެ މޯބައިލް", "Parent": "ބެލެނިވެރިޔާ", "+ Add": "+ އިތުރުކުރޭ", "New field, e.g. Blood group": "އައު ބައެއް، މިސާލަކަށް ލޭގެ ގުރޫޕް", "Field names like \"Class:\"": "ސުރުޚީތައް", "Show": "ދައްކާ", "Hide": "ފޮރުވާ", "Designs": "ޑިޒައިން", "Letters": "އަކުރު", "Photo": "ފޮޓޯ", "Pick a design": "ޑިޒައިނެއް ހޮވާ", "Flowers": "މަލް", "Ocean": "ކަނޑު", "Jungle": "ޖަންގަލި", "Space": "ޖައްވު", "Sunny": "އަވި", "Plain": "ސާދާ", "Letter colour": "އަކުރުގެ ކުލަ", "Bold": "ބޯ", "Italic": "އަރި", "Normal": "ސާދާ", "Other Google font name": "އެހެން ފޮންޓެއްގެ ނަން", "Add": "އިތުރުކުރޭ", "Your photo": "ތިބާގެ ފޮޓޯ", "Drag the picture to move it. Drag a blue dot to warp it.": "ފޮޓޯގެ ތަން ބަދަލުކުރަން ދަމާ. ބައްޓަން ބަދަލުކުރަން ނޫ ތިކި ދަމާ.", "Stretch wide": "ފުޅާކުރޭ", "Stretch tall": "ދިގުކުރޭ", "Crop left": "ވާތުން ކަނޑާ", "Crop right": "ކަނާތުން ކަނޑާ", "Crop top": "މަތިން ކަނޑާ", "Crop bottom": "ތިރިން ކަނޑާ", "Brightness": "އަލިކަން", "Contrast": "ކޮންޓްރާސްޓް", "See-through": "ފަނޑުކަން", "Start again": "އަލުން ފަށާ", "Remove": "ނަގާ", "Tags on one paper": "އެއް ކަރުދާހުގައި ހުންނާނެ ނަންކަރުދާސް", "Tall paper": "ދިގު ކަރުދާސް", "Wide paper": "ފުޅާ ކަރުދާސް", "Lines to cut along": "ކަނޑާނެ ރޮނގު", "Yes": "އާނ", "No": "ނޫން", "Download or Share records the words on your tags for the page owner.": "ޑައުންލޯޑް ނުވަތަ ޝެއަރ ކުރުމުން، ނަންކަރުދާހުގައިވާ ލިޔުންތައް މި ޕޭޖުގެ ވެރިފަރާތަށް ރެކޯޑްވާނެ.", "‹ Back": "› ފަހަތަށް", "Next ›": "ކުރިއަށް ‹", "Share": "ޝެއަރ", "⬇ Download": "⬇ ޑައުންލޯޑް", "🎉 Done!": "🎉 ނިމިއްޖެ!", "Your tags are ready.": "ނަންކަރުދާސްތައް ތައްޔާރު.", "Make another": "އެހެން ނަންކަރުދާހެއް ހަދާ", "Go back": "އެނބުރި ދޭ", "Type a name first.": "ފުރަތަމަ ނަން ލިޔޭ.", "Type a name below": "ތިރީގައި ނަން ލިޔޭ", "Type a name to see your tags.": "ނަންކަރުދާސް ފެންނާނީ ނަން ލީމަ."};
+const DV={"Dhivehi fonts":"ދިވެހި ފޮންޓް","English fonts":"އިނގިރޭސި ފޮންޓް","Name Tags": "ނަންކަރުދާސް", "1. Write": "1. ލިޔުން", "2. Decorate": "2. ޒީނަތް", "3. Finish": "3. ނިންމުން", "What goes on the tag?": "ނަންކަރުދާހުގައި ލިޔާނީ ކޮން އެއްޗެއް؟", "Make it pretty": "ރީތިކޮށްލާ", "Check your tags": "ނަންކަރުދާސްތައް ޗެކްކުރޭ", "Name": "ނަން", "Index number": "އިންޑެކްސް ނަންބަރު", "Index": "އިންޑެކްސް", "Class": "ކްލާސް", "School": "ސްކޫލް", "Parent mobile": "ބެލެނިވެރިޔާގެ މޯބައިލް", "Parent": "ބެލެނިވެރިޔާ", "+ Add": "+ އިތުރުކުރޭ", "New field, e.g. Blood group": "އައު ބައެއް، މިސާލަކަށް ލޭގެ ގުރޫޕް", "Field names like \"Class:\"": "ސުރުޚީތައް", "Show": "ދައްކާ", "Hide": "ފޮރުވާ", "Designs": "ޑިޒައިން", "Letters": "އަކުރު", "Photo": "ފޮޓޯ", "Pick a design": "ޑިޒައިނެއް ހޮވާ", "Flowers": "މަލް", "Ocean": "ކަނޑު", "Jungle": "ޖަންގަލި", "Space": "ޖައްވު", "Sunny": "އަވި", "Plain": "ސާދާ", "Letter colour": "އަކުރުގެ ކުލަ", "Bold": "ބޯ", "Italic": "އަރި", "Normal": "ސާދާ", "Other Google font name": "އެހެން ފޮންޓެއްގެ ނަން", "Add": "އިތުރުކުރޭ", "Your photo": "ތިބާގެ ފޮޓޯ", "Drag the picture to move it. Drag a blue dot to warp it.": "ފޮޓޯގެ ތަން ބަދަލުކުރަން ދަމާ. ބައްޓަން ބަދަލުކުރަން ނޫ ތިކި ދަމާ.", "Stretch wide": "ފުޅާކުރޭ", "Stretch tall": "ދިގުކުރޭ", "Crop left": "ވާތުން ކަނޑާ", "Crop right": "ކަނާތުން ކަނޑާ", "Crop top": "މަތިން ކަނޑާ", "Crop bottom": "ތިރިން ކަނޑާ", "Brightness": "އަލިކަން", "Contrast": "ކޮންޓްރާސްޓް", "See-through": "ފަނޑުކަން", "Start again": "އަލުން ފަށާ", "Remove": "ނަގާ", "Tags on one paper": "އެއް ކަރުދާހުގައި ހުންނާނެ ނަންކަރުދާސް", "Tall paper": "ދިގު ކަރުދާސް", "Wide paper": "ފުޅާ ކަރުދާސް", "Lines to cut along": "ކަނޑާނެ ރޮނގު", "Yes": "އާނ", "No": "ނޫން", "Download or Share records the words on your tags for the page owner.": "ޑައުންލޯޑް ނުވަތަ ޝެއަރ ކުރުމުން، ނަންކަރުދާހުގައިވާ ލިޔުންތައް މި ޕޭޖުގެ ވެރިފަރާތަށް ރެކޯޑްވާނެ.", "‹ Back": "› ފަހަތަށް", "Next ›": "ކުރިއަށް ‹", "Share": "ޝެއަރ", "⬇ Download": "⬇ ޑައުންލޯޑް", "🎉 Done!": "🎉 ނިމިއްޖެ!", "Your tags are ready.": "ނަންކަރުދާސްތައް ތައްޔާރު.", "Make another": "އެހެން ނަންކަރުދާހެއް ހަދާ", "Go back": "އެނބުރި ދޭ", "Type a name first.": "ފުރަތަމަ ނަން ލިޔޭ.", "Type a name below": "ތިރީގައި ނަން ލިޔޭ", "Type a name to see your tags.": "ނަންކަރުދާސް ފެންނާނީ ނަން ލީމަ."};
 let lang='en';
 try{lang=localStorage.getItem('lang')||'en';}catch(e){}
 const T=t=>lang==='dv'&&DV[t]||t;
@@ -465,6 +475,39 @@ $('share').onclick=async()=>{
  }else{save(file);record();alert('Sharing is not available here, so the PDF was downloaded.');}
 };
 
+// Thaana fonts from the "fonts" folder next to this page: [name, file, bold file]
+const DVFONTS=[['Faruma','Faruma_Regular'],['A Faruma','A_Faruma'],['A Rivethi','A_Rivethi'],
+ ['Bolhu','Bolhu-Regular','Bolhu-Bold'],['Faagathi Dheli','FaagathiDheli-Regular'],['Faagathi Neon','FaagathiNeon-Regular','FaagathiNeon-Bold'],
+ ['Faaru Punk','FaaruPunk-Regular','FaaruPunk-Bold'],['Fanara','Fanara-Regular','Fanara-Bold'],['Fanara Golhi','FanaraGolhi-Regular','FanaraGolhi-Bold'],
+ ['Fiyuzu','Fiyuzu-Regular'],['Gurafiku','Gurafiku-Regular'],['Haluvidhaa','Haluvidhaa-Regular'],['Hawwa','Hawwa-Regular'],
+ ['Kolhu','Kolhu-Regular','Kolhu-Bold'],['LCD Thaana','LCDThaana-Regular'],['Masnooee Mono','MasnooeeMono-Regular'],
+ ['Motaru Dhigu','MotaruDhigu-Regular'],['Sangu Suruhee','SanguSuruhee-Regular'],['Theras','Theras-Regular','Theras-Bold'],
+ ['Viethaana','Viethaana-Light','Viethaana-Bold'],['Zaana Thedhu','ZaanaThedhu-Regular','ZaanaThedhu-Bold']];
+let latinFont='',thaanaFont='';
+function useFonts(){
+ const list=[latinFont,thaanaFont].filter(Boolean).map(n=>`"${n}"`).join(','),root=document.documentElement.style;
+ const all=list&&list+',"ui-faruma"';
+ list?root.setProperty('--f',all):root.removeProperty('--f');
+}
+const face=(n,file,w)=>`@font-face{font-family:"${n}";src:url("fonts/${file}.ttf");font-weight:${w}}`;
+const faces=document.createElement('style');
+faces.textContent=DVFONTS.map(([n,r,b])=>face('dv '+n,r,400)+(b?face('dv '+n,b,700):'')).join('');
+document.head.appendChild(faces);
+[['Normal'],...DVFONTS].forEach(([n,file],i)=>{
+ const x=document.createElement('button');x.dataset.f=i?'dv '+n:'';
+ if(!i){x.textContent=n;x.className='on';}
+ else{const big=document.createElement('span');big.textContent='ދިވެހި';big.style.fontFamily=`"dv ${n}"`;
+  const small=document.createElement('small');small.textContent=n;x.append(big,small);}
+ $('dvfonts').appendChild(x);
+});
+$('dvfonts').onclick=async e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ $('dvfonts').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
+ thaanaFont=btn.dataset.f;useFonts();
+ if(thaanaFont)try{await document.fonts.load(`20px "${thaanaFont}"`,'ދިވެހި');}catch(err){}
+ render();
+};
+
 // Google Fonts load from Google, no download needed
 const GFONTS=['Poppins','Fredoka','Baloo 2','Comic Neue','Patrick Hand','Pacifico','Lobster','Bubblegum Sans','Chewy','Schoolbell','Luckiest Guy','Caveat','Dancing Script','Montserrat','Bangers','Roboto','Open Sans','Lato','Oswald','Raleway','Nunito','Quicksand','Comfortaa','Ubuntu','Merriweather','Playfair Display','Bebas Neue','Anton','Righteous','Fugaz One','Russo One','Orbitron','Press Start 2P','Creepster','Monoton','Bungee','Shrikhand','Sniglet','Boogaloo','Gochi Hand','Indie Flower','Shadows Into Light','Architects Daughter','Gloria Hallelujah','Coming Soon','Kalam','Gaegu','Amatic SC','Permanent Marker','Rock Salt','Satisfy','Great Vibes','Sacramento','Courgette','Kaushan Script','Cookie','Yellowtail','Special Elite','Courier Prime','Love Ya Like A Sister','Short Stack','Mali','Itim','Noto Sans Thaana'];
 // one request per font, so a single missing font cannot break the rest
@@ -491,8 +534,8 @@ $('gfonts').onclick=async e=>{
  const btn=e.target.closest('button');if(!btn)return;
  $('gfonts').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
  const name=btn.dataset.f,root=document.documentElement.style;
- if(!name){root.removeProperty('--f');return render();}
- root.setProperty('--f',`"${name}"`);
+ latinFont=name;useFonts();
+ if(!name)return render();
  try{await document.fonts.load(`20px "${name}"`,[...document.querySelectorAll('.kid input')].map(x=>x.value).join('')||'a');}catch(err){}
  render();
 };
