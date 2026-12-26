@@ -96,6 +96,9 @@ header #down,#down{background:var(--grad);color:#fff;border:0}
 #nav button.on i,#sheet #quick button.on,#sheet #way button.on,#sheet #cut button.on,#sheet #lab button.on,#view button.on,#sheet #bold.on,#sheet #italic.on,#sheet #gfonts button.on{background:var(--grad);border-color:transparent;color:#fff}
 #designs button{overflow:hidden}
 #view{display:none}
+#pages,#bigbox,#ed,input[type=range]{direction:ltr}
+:root[lang=dv] body{font-family:"Noto Sans Thaana",-apple-system,system-ui,sans-serif}
+header div #langbtn{width:auto;padding:0 14px}
 body[data-step="3"] #sheet{height:36%}
 #steps{display:flex;gap:6px;padding:0 12px 4px}
 #steps span{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--sub);border-top:5px solid var(--line);border-radius:3px;padding-top:4px}
@@ -119,7 +122,7 @@ header div #theme{width:42px;padding:0;font-size:20px}
 <style id="pagesize">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
-<header><span>Name Tags</span><div><button id="theme" aria-label="Light or dark">◐</button></div></header>
+<header><span>Name Tags</span><div><button id="langbtn">ދިވެހި</button><button id="theme" aria-label="Light or dark">◐</button></div></header>
 <div id="steps"><span>1. Write</span><span>2. Decorate</span><span>3. Finish</span></div>
 <main id="stage">
  <div id="view"><button data-v="tag" class="on">One tag</button><button data-v="paper">Paper</button></div>
@@ -161,12 +164,30 @@ header div #theme{width:42px;padding:0;font-size:20px}
   <div class="row" id="cut"><button data-c="dash" class="on">Yes</button><button data-c="none">No</button></div>
  </section>
 </div>
+<p id="notice">Download or Share records the words on your tags for the page owner.</p>
 <nav id="nav"><button id="back">‹ Back</button><button id="share">Share</button><button id="down">⬇ Download</button><button id="next">Next ›</button></nav>
 <div id="done" hidden><div><h2>🎉 Done!</h2><p>Your tags are ready.</p><button id="again">Make another</button><button id="close">Go back</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let showLabels=true;
-const lab=t=>showLabels?t+': ':'';
+const DV={"Name Tags": "ނަންކަރުދާސް", "1. Write": "1. ލިޔުން", "2. Decorate": "2. ޒީނަތް", "3. Finish": "3. ނިންމުން", "What goes on the tag?": "ނަންކަރުދާހުގައި ލިޔާނީ ކޮން އެއްޗެއް؟", "Make it pretty": "ރީތިކޮށްލާ", "Check your tags": "ނަންކަރުދާސްތައް ޗެކްކުރޭ", "Name": "ނަން", "Index number": "އިންޑެކްސް ނަންބަރު", "Index": "އިންޑެކްސް", "Class": "ކްލާސް", "School": "ސްކޫލް", "Parent mobile": "ބެލެނިވެރިޔާގެ މޯބައިލް", "Parent": "ބެލެނިވެރިޔާ", "+ Add": "+ އިތުރުކުރޭ", "New field, e.g. Blood group": "އައު ބައެއް، މިސާލަކަށް ލޭގެ ގުރޫޕް", "Field names like \"Class:\"": "ސުރުޚީތައް", "Show": "ދައްކާ", "Hide": "ފޮރުވާ", "Designs": "ޑިޒައިން", "Letters": "އަކުރު", "Photo": "ފޮޓޯ", "Pick a design": "ޑިޒައިނެއް ހޮވާ", "Flowers": "މަލް", "Ocean": "ކަނޑު", "Jungle": "ޖަންގަލި", "Space": "ޖައްވު", "Sunny": "އަވި", "Plain": "ސާދާ", "Letter colour": "އަކުރުގެ ކުލަ", "Bold": "ބޯ", "Italic": "އަރި", "Normal": "ސާދާ", "Other Google font name": "އެހެން ފޮންޓެއްގެ ނަން", "Add": "އިތުރުކުރޭ", "Your photo": "ތިބާގެ ފޮޓޯ", "Drag the picture to move it. Drag a blue dot to warp it.": "ފޮޓޯގެ ތަން ބަދަލުކުރަން ދަމާ. ބައްޓަން ބަދަލުކުރަން ނޫ ތިކި ދަމާ.", "Stretch wide": "ފުޅާކުރޭ", "Stretch tall": "ދިގުކުރޭ", "Crop left": "ވާތުން ކަނޑާ", "Crop right": "ކަނާތުން ކަނޑާ", "Crop top": "މަތިން ކަނޑާ", "Crop bottom": "ތިރިން ކަނޑާ", "Brightness": "އަލިކަން", "Contrast": "ކޮންޓްރާސްޓް", "See-through": "ފަނޑުކަން", "Start again": "އަލުން ފަށާ", "Remove": "ނަގާ", "Tags on one paper": "އެއް ކަރުދާހުގައި ހުންނާނެ ނަންކަރުދާސް", "Tall paper": "ދިގު ކަރުދާސް", "Wide paper": "ފުޅާ ކަރުދާސް", "Lines to cut along": "ކަނޑާނެ ރޮނގު", "Yes": "އާނ", "No": "ނޫން", "Download or Share records the words on your tags for the page owner.": "ޑައުންލޯޑް ނުވަތަ ޝެއަރ ކުރުމުން، ނަންކަރުދާހުގައިވާ ލިޔުންތައް މި ޕޭޖުގެ ވެރިފަރާތަށް ރެކޯޑްވާނެ.", "‹ Back": "› ފަހަތަށް", "Next ›": "ކުރިއަށް ‹", "Share": "ޝެއަރ", "⬇ Download": "⬇ ޑައުންލޯޑް", "🎉 Done!": "🎉 ނިމިއްޖެ!", "Your tags are ready.": "ނަންކަރުދާސްތައް ތައްޔާރު.", "Make another": "އެހެން ނަންކަރުދާހެއް ހަދާ", "Go back": "އެނބުރި ދޭ", "Type a name first.": "ފުރަތަމަ ނަން ލިޔޭ.", "Type a name below": "ތިރީގައި ނަން ލިޔޭ", "Type a name to see your tags.": "ނަންކަރުދާސް ފެންނާނީ ނަން ލީމަ."};
+let lang='en';
+try{lang=localStorage.getItem('lang')||'en';}catch(e){}
+const T=t=>lang==='dv'&&DV[t]||t;
+// swaps the words on screen; the tags themselves are left alone
+function translate(){
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){
+  if(n.parentElement.closest('#pages,#bigbox,script,#langbtn'))continue;
+  if(n.en===undefined||n.nodeValue!==n.shown)n.en=n.nodeValue;
+  const k=n.en.trim();if(!k)continue;
+  n.shown=n.en.replace(k,()=>T(k));if(n.nodeValue!==n.shown)n.nodeValue=n.shown;
+ }
+ document.querySelectorAll('input[placeholder]').forEach(x=>{
+  x.dataset.en=x.dataset.en||x.placeholder;x.placeholder=T(x.dataset.en);x.setAttribute('aria-label',x.placeholder);});
+}
+const iso=v=>'\u2068'+v+'\u2069'; // keeps "5 A" in order inside Dhivehi
+const lab=t=>showLabels?T(t)+': ':'';
 let grid=[3,5],cut='dash';
 
 function render(){
@@ -186,11 +207,11 @@ function render(){
    if(bgURL){const bg=new Image();bg.src=bgURL;bg.alt='';bg.style.opacity=1-v('tr')/100;tag.appendChild(bg);}
    const [name,index,cls,school,mobile,...more]=kid,pt=H*2.835;
    let big=Math.min(60,pt*0.19),small=Math.min(28,pt*0.11);
-   const extra=more.map((val,n)=>val&&lab(extras[n])+val).filter(Boolean);
+   const extra=more.map((val,n)=>val&&lab(extras[n])+iso(val)).filter(Boolean);
    // shrink everything if there are many lines
    const lines_=[index,cls,school,mobile].filter(Boolean).length+extra.length;
    const f=Math.min(1,(pt-9)/((big+lines_*small)*1.3));big*=f;small*=f;
-   [[name,big],[index&&lab('Index')+index,small],[cls&&lab('Class')+cls,small],[school,small],[mobile&&lab('Parent')+mobile,small],...extra.map(t=>[t,small])].forEach(([text,size])=>{
+   [[name,big],[index&&lab('Index')+iso(index),small],[cls&&lab('Class')+iso(cls),small],[school,small],[mobile&&lab('Parent')+iso(mobile),small],...extra.map(t=>[t,small])].forEach(([text,size])=>{
     if(!text)return;
     const d=document.createElement('div');d.dir='auto';d.textContent=text;
     d.style.fontSize=size+'pt';tag.appendChild(d);
@@ -200,9 +221,10 @@ function render(){
   });
   page.insertAdjacentHTML('beforeend',lines(cols,rows,W,H,ox,oy));
  }
- $('info').textContent=list.length?`${list.length} tags on ${n} paper(s).`:'Type a name to see your tags.';
+ $('info').textContent=list.length?lang==='dv'?`ނަންކަރުދާސް: ${list.length}، ކަރުދާސް: ${n}`:`${list.length} tags on ${n} paper(s).`:'Type a name to see your tags.';
  fit();
  showBig();
+ translate();
 }
 
 function lines(cols,rows,W,H,ox,oy){
@@ -226,7 +248,7 @@ function fit(){
 }
 
 const extras=[];
-function box(label){const x=document.createElement('input');x.placeholder=label;x.setAttribute('aria-label',label);return x;}
+function box(label){const x=document.createElement('input');x.placeholder=label;x.dir='auto';x.setAttribute('aria-label',label);return x;}
 $('addfield').onclick=()=>{
  const label=$('fname').value.trim();if(!label)return $('fname').focus();
  extras.push(label);$('fname').value='';
@@ -550,6 +572,13 @@ const setTheme=()=>document.documentElement.dataset.theme=theme;
 setTheme();
 $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';setTheme();try{localStorage.setItem('theme',theme);}catch(e){}};
 
+const plainAlert=window.alert.bind(window);window.alert=m=>plainAlert(T(m));
+function setLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='dv'?'rtl':'ltr';
+ $('langbtn').textContent=lang==='dv'?'English':'ދިވެހި';
+}
+$('langbtn').onclick=()=>{lang=lang==='dv'?'en':'dv';try{localStorage.setItem('lang',lang);}catch(e){}setLang();go(step);};
+setLang();
 grid=layout(total());
 go(1);
 </script>
