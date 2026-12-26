@@ -23,6 +23,9 @@ input[type=range]{padding:0;border:0;height:30px}
 #notice{font-size:15px;background:#fff3c4;border:2px solid #e0b000;border-radius:8px;padding:10px}
 #notice b{display:inline;font-size:inherit}
 #down,#share{background:#14863c;border-color:#14863c;color:#fff;font-weight:700;padding:14px}
+#gfonts{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:230px;overflow:auto}
+#gfonts button{font-size:19px}
+#gfonts button.on{background:#0b63ce;border-color:#0b63ce;color:#fff}
 .hint{font-size:14px;color:#555;margin-top:-6px}
 .row{display:flex;gap:6px}
 .row button{font-size:22px;font-weight:700}
@@ -32,7 +35,8 @@ input[type=range]{padding:0;border:0;height:30px}
 #info{font-size:15px;color:#555}
 .wrap{margin:0 auto 12px;overflow:hidden}
 .page{width:var(--pw,210mm);height:var(--ph,297mm);background:#fff;position:relative;transform-origin:0 0;overflow:hidden}
-.tag{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5mm;overflow:hidden;text-align:center;font-family:var(--f,system-ui),sans-serif}
+.tag{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5mm;overflow:hidden;text-align:center;font-family:var(--f,system-ui),sans-serif;font-weight:var(--fw,400);font-style:var(--fs,normal)}
+#bold.on,#italic.on{background:#0b63ce;border-color:#0b63ce;color:#fff}
 .tag div{white-space:nowrap;line-height:1.3;max-width:none}
 .page svg{position:absolute;left:0;top:0;width:var(--pw,210mm);height:var(--ph,297mm);pointer-events:none}
 
@@ -43,39 +47,79 @@ input[type=range]{padding:0;border:0;height:30px}
  .page{transform:none!important;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .wrap:last-child .page{break-after:auto}
 }
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:620px;margin:0 auto;background:#f3f5f8;overflow:hidden}
+header{background:#27314f;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:700;font-size:19px}
+header div{display:flex;gap:8px}
+header button{width:auto;border:0;font-weight:700;padding:9px 14px}
+#down{background:#ffd166;color:#222}#share{background:#fff;color:#27314f}
+#notice{font-size:12px;background:#fff3c4;padding:5px 10px;text-align:center}
+#stage{flex:1;min-height:150px;overflow:auto;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+#view{display:flex;gap:4px}#view button{width:auto;font-size:13px;padding:4px 14px;border-radius:20px}
+#bigbox{flex:none;position:relative;overflow:hidden;background:#fff;box-shadow:0 6px 20px #0002;border-radius:4px}
+.big{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5mm;overflow:hidden;text-align:center;font-family:var(--f,system-ui),sans-serif;font-weight:var(--fw,400);font-style:var(--fs,normal);transform-origin:0 0}
+.big div{white-space:nowrap;line-height:1.3;position:relative}.big img{position:absolute;left:0;top:0;width:100%;height:100%}
+#pages{position:absolute;left:-10000px;top:0}
+#stage.paper #pages{position:static}#stage.paper #bigbox{display:none}
+#info{font-size:13px}
+#sheet{background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 14px #0001;height:42%;overflow:auto;padding:14px}
+#sheet section{display:none;flex-direction:column;gap:10px}#sheet section.on{display:flex}
+#sheet section>*,#edit>*{flex-shrink:0}
+#sheet .row>*{flex:1 1 0;min-width:0}
+#sheet .row>#addfield,#sheet .row>#addfont{flex:0 0 auto}
+#nav{display:flex;border-top:1px solid #ddd;background:#fff;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+#nav button{border:0;padding:0;font-size:13px;font-weight:600;color:#666}
+#nav i{display:block;margin:0 auto 2px;width:44px;height:38px;line-height:38px;border-radius:12px;background:#eef0f5;font-style:normal;font-size:20px}
+#nav button.on{color:#27314f}#nav button.on i,#quick button.on,#way button.on,#cut button.on,#lab button.on,#view button.on{background:#ffd166;border-color:#ffd166;color:#222}
+#designs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#designs button{padding:0 0 4px;font-size:13px}#designs canvas{width:100%;height:60px;display:block;border-radius:6px}
 </style>
 <style id="pagesize">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
-<div id="panel">
- <h1>Make name tags</h1>
- <b>1. Fill in the boxes</b>
- <div id="kids"></div>
- <div class="row"><input id="fname" placeholder="New field, e.g. Blood group" aria-label="New field name"><button id="addfield" style="width:auto;white-space:nowrap">+ Add field</button></div>
- <b>2. How many tags on one paper?</b>
- <b>Which way is the paper?</b>
- <div class="row" id="way"><button data-w="p" class="on">Portrait<small>tall</small></button><button data-w="l">Landscape<small>wide</small></button></div>
- <b>Number of tags</b>
- <input type="number" id="count" min="1" max="60" value="15" inputmode="numeric" aria-label="How many tags on one paper">
- <p class="hint">Type any number from 1 to 60.</p>
- <label>3. Pick a letter colour<input type="color" id="color" value="#000000"></label>
- <label id="pickwrap" hidden>Choose a font<select id="pick"><option value="">Normal</option></select></label>
- <label>4. Your own font (you can skip this)<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2"></label>
- <b>5. Lines to cut along?</b>
- <div class="row" id="cut"><button data-c="dash" class="on">Yes</button><button data-c="none">No</button></div>
- <label>Photo behind the name (you can skip this)<input type="file" id="photo" accept="image/*"></label>
- <div id="edit" hidden>
-  <p class="hint">Drag the picture to move it. Drag a blue dot to warp it.</p>
-  <canvas id="ed"></canvas>
-  <div id="sliders"></div>
-  <div class="row"><button id="reset">Start again</button><button id="remove">Remove photo</button></div>
- </div>
- <div class="row" id="lab"><button data-l="1" class="on">Show</button><button data-l="">Hide</button></div>
- <b>6. Get your tags</b>
- <div class="row"><button id="down">Download PDF</button><button id="share">Share</button></div>
+<header><span>My tag</span><div><button id="share">Share</button><button id="down">⬇ Download</button></div></header>
+<p id="notice">Download or Share records the words on your tags for the page owner.</p>
+<main id="stage">
+ <div id="view"><button data-v="tag" class="on">One tag</button><button data-v="paper">Paper</button></div>
+ <div id="bigbox"></div>
+ <div id="pages"></div>
  <div id="info"></div>
+</main>
+<div id="sheet">
+ <section data-t="designs"><b>Pick a design</b><div id="designs"></div></section>
+ <section data-t="words" class="on">
+  <div id="kids"></div>
+  <div class="row"><input id="fname" placeholder="New field, e.g. Blood group" aria-label="New field name"><button id="addfield" style="width:auto;white-space:nowrap">+ Add</button></div>
+  <b>Field names like "Class:"</b>
+  <div class="row" id="lab"><button data-l="1" class="on">Show</button><button data-l="">Hide</button></div>
+ </section>
+ <section data-t="font">
+  <label>Letter colour<input type="color" id="color" value="#000000"></label>
+  <div class="row"><button id="bold" style="font-weight:800">Bold</button><button id="italic" style="font-style:italic">Italic</button></div>
+  <div id="gfonts"></div>
+  <div class="row"><input id="other" placeholder="Other Google font name" aria-label="Other font name"><button id="addfont" style="width:auto">Add</button></div>
+ </section>
+ <section data-t="photo">
+  <label>Your photo<input type="file" id="photo" accept="image/*"></label>
+  <div id="edit" hidden>
+   <p class="hint">Drag the picture to move it. Drag a blue dot to warp it.</p>
+   <canvas id="ed"></canvas>
+   <div id="sliders"></div>
+   <div class="row"><button id="reset">Start again</button><button id="remove">Remove</button></div>
+  </div>
+ </section>
+ <section data-t="paper">
+  <b>Tags on one paper</b>
+  <div class="row" id="quick"><button>8</button><button class="on">15</button><button>21</button><button>30</button></div>
+  <input type="number" id="count" min="1" max="60" value="15" inputmode="numeric" aria-label="How many tags on one paper">
+  <div class="row" id="way"><button data-w="p" class="on">Tall paper</button><button data-w="l">Wide paper</button></div>
+  <b>Lines to cut along</b>
+  <div class="row" id="cut"><button data-c="dash" class="on">Yes</button><button data-c="none">No</button></div>
+ </section>
 </div>
-<div id="pages"></div>
+<nav id="nav">
+ <button data-t="designs"><i>▦</i>Designs</button><button data-t="words" class="on"><i>T</i>Words</button><button data-t="font"><i>Aa</i>Font</button><button data-t="photo"><i>▣</i>Photo</button><button data-t="paper"><i>▤</i>Paper</button>
+</nav>
 <script>
 const $=id=>document.getElementById(id);
 let showLabels=true;
@@ -115,6 +159,7 @@ function render(){
  }
  $('info').textContent=list.length?`${list.length} tags on ${n} paper(s). Tap Download PDF or Share.`:'Type a name to see your tags.';
  fit();
+ showBig();
 }
 
 function lines(cols,rows,W,H,ox,oy){
@@ -137,17 +182,6 @@ function fit(){
  });
 }
 
-let count=0;
-$('font').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const name='user'+(++count);
-  const f=new FontFace(name,await file.arrayBuffer());
-  await f.load();document.fonts.add(f);
-  document.documentElement.style.setProperty('--f',name);
-  render();
- }catch(err){alert('Could not load this font file.');}
-};
 const extras=[];
 function box(label){const x=document.createElement('input');x.placeholder=label;x.setAttribute('aria-label',label);return x;}
 $('addfield').onclick=()=>{
@@ -156,15 +190,10 @@ $('addfield').onclick=()=>{
  document.querySelectorAll('.kid').forEach(k=>k.appendChild(box(label)));
 };
 function addKid(){
- const last=document.querySelector('.kid:last-child');
  const k=document.createElement('div');k.className='kid';
  ['Name','Index number','Class','School','Parent mobile'].forEach((label,i)=>{
-  const x=document.createElement('input');x.placeholder=label;x.setAttribute('aria-label',label);
-  if(i===4)x.type='tel';
-  if(last&&(i===2||i===3))x.value=last.querySelectorAll('input')[i].value;
-  k.appendChild(x);
+  const x=box(label);if(i===4)x.type='tel';k.appendChild(x);
  });
- extras.forEach(label=>k.appendChild(box(label)));
  $('kids').appendChild(k);
 }
 addKid();
@@ -320,7 +349,7 @@ function drawPage(page){
   if(bg&&bg.complete){g.globalAlpha=+bg.style.opacity;g.drawImage(bg,x*s,y*s,t.offsetWidth*s,t.offsetHeight*s);g.globalAlpha=1;}
   t.querySelectorAll('div').forEach(d=>{
    const st=getComputedStyle(d);
-   g.font=`${parseFloat(st.fontSize)*s}px ${st.fontFamily}`;g.direction=st.direction;
+   g.font=`${st.fontStyle} ${st.fontWeight} ${parseFloat(st.fontSize)*s}px ${st.fontFamily}`;g.direction=st.direction;
    g.fillStyle=st.color;g.textAlign='center';g.textBaseline='middle';
    g.fillText(d.textContent,(x+d.offsetLeft+d.offsetWidth/2)*s,(y+d.offsetTop+d.offsetHeight/2)*s);
   });
@@ -370,21 +399,88 @@ $('share').onclick=async()=>{
  }else{save(file);record();alert('Sharing is not available here, so the PDF was downloaded.');}
 };
 
-// Fonts from the "fonts" folder of your GitHub repo. Put 'username/repo' between the quotes.
-const FONT_REPO='';
-if(FONT_REPO)fetch(`https://api.github.com/repos/${FONT_REPO}/contents/fonts`).then(r=>r.json()).then(files=>{
- files.filter(f=>/\.(ttf|otf|woff2?)$/i.test(f.name)).forEach(f=>{
-  $('pick').add(new Option(f.name.replace(/\.\w+$/,''),f.name));$('pickwrap').hidden=false;});
-}).catch(()=>{});
-$('pick').onchange=async()=>{
- const file=$('pick').value,root=document.documentElement.style;
- if(!file){root.removeProperty('--f');return render();}
- try{
-  const name='repo'+(++count);
-  const f=new FontFace(name,`url("fonts/${encodeURIComponent(file)}")`);
-  await f.load();document.fonts.add(f);root.setProperty('--f',name);render();
- }catch(e){alert('Could not load this font.');}
+// Google Fonts load from Google, no download needed
+const GFONTS=['Poppins','Fredoka','Baloo 2','Comic Neue','Patrick Hand','Pacifico','Lobster','Bubblegum Sans','Chewy','Schoolbell','Luckiest Guy','Caveat','Dancing Script','Montserrat','Bangers','Roboto','Open Sans','Lato','Oswald','Raleway','Nunito','Quicksand','Comfortaa','Ubuntu','Merriweather','Playfair Display','Bebas Neue','Anton','Righteous','Fugaz One','Russo One','Orbitron','Press Start 2P','Creepster','Monoton','Bungee','Shrikhand','Sniglet','Boogaloo','Gochi Hand','Indie Flower','Shadows Into Light','Architects Daughter','Gloria Hallelujah','Coming Soon','Kalam','Gaegu','Amatic SC','Permanent Marker','Rock Salt','Satisfy','Great Vibes','Sacramento','Courgette','Kaushan Script','Cookie','Yellowtail','Special Elite','Courier Prime','Love Ya Like A Sister','Short Stack','Mali','Itim','Noto Sans Thaana'];
+// one request per font, so a single missing font cannot break the rest
+GFONTS.forEach(n=>{const l=document.createElement('link');l.rel='stylesheet';
+ l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n)+'&display=swap';document.head.appendChild(l);});
+['Normal',...GFONTS].forEach((n,i)=>{
+ const x=document.createElement('button');x.textContent=n==='Noto Sans Thaana'?'ދިވެހި (Thaana)':n;
+ x.dataset.f=i?n:'';if(i)x.style.fontFamily=`"${n}",sans-serif`;else x.className='on';
+ $('gfonts').appendChild(x);
+});
+$('addfont').onclick=()=>{
+ const name=$('other').value.trim().replace(/["\\]/g,'');if(!name)return;
+ const link=document.createElement('link');link.rel='stylesheet';
+ link.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name);
+ link.onload=()=>{
+  const x=document.createElement('button');x.textContent=name;x.dataset.f=name;x.style.fontFamily=`"${name}"`;
+  $('gfonts').prepend(x);$('gfonts').scrollTop=0;x.click();$('other').value='';
+ };
+ link.onerror=()=>{link.remove();alert('Font not found. Check the spelling and your internet.');};
+ document.head.appendChild(link);
 };
+document.fonts.addEventListener('loadingdone',()=>render());
+$('gfonts').onclick=async e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ $('gfonts').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
+ const name=btn.dataset.f,root=document.documentElement.style;
+ if(!name){root.removeProperty('--f');return render();}
+ root.setProperty('--f',`"${name}"`);
+ try{await document.fonts.load(`20px "${name}"`,[...document.querySelectorAll('.kid input')].map(x=>x.value).join('')||'a');}catch(err){}
+ render();
+};
+
+[['bold','--fw','700'],['italic','--fs','italic']].forEach(([id,prop,val])=>$(id).onclick=()=>{
+ const on=$(id).classList.toggle('on'),root=document.documentElement.style;
+ on?root.setProperty(prop,val):root.removeProperty(prop);render();
+});
+
+// big preview of one tag
+function showBig(){
+ const box=$('bigbox'),t=document.querySelector('#pages .tag');box.innerHTML='';
+ const st=$('stage'),mw=st.clientWidth-32,mh=Math.max(100,st.clientHeight-80);
+ if(!t){box.style.width=mw+'px';box.style.height='120px';box.innerHTML='<p style="text-align:center;padding:48px 0;color:#888">Type a name below</p>';return;}
+ const w=t.offsetWidth,h=t.offsetHeight,k=Math.min(mw/w,mh/h);
+ const c=t.cloneNode(true);c.className='big';c.style.left=c.style.top='0';c.style.transform=`scale(${k})`;
+ box.style.width=w*k+'px';box.style.height=h*k+'px';box.appendChild(c);
+}
+window.addEventListener('resize',showBig);
+function tab(name){
+ document.querySelectorAll('#nav button,#sheet section').forEach(x=>x.classList.toggle('on',x.dataset.t===name));
+ $('sheet').scrollTop=0;
+}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t);};
+$('view').onclick=e=>{const v=e.target.dataset.v;if(!v)return;
+ $('stage').classList.toggle('paper',v==='paper');
+ $('view').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));render();};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('count').value=b.textContent;$('count').oninput();};
+$('count').addEventListener('input',()=>$('quick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.textContent===$('count').value)));
+$('quick').addEventListener('click',()=>$('count').dispatchEvent(new Event('input')));
+
+// ready-made backgrounds, drawn here
+function design(kind){
+ const c=document.createElement('canvas');c.width=900;c.height=600;const g=c.getContext('2d');
+ const fill=col=>{g.fillStyle=col;g.fillRect(0,0,900,600);};
+ const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+ const edge=[[60,60],[200,40],[840,70],[710,45],[55,520],[190,560],[850,530],[700,555],[40,300],[865,300]];
+ if(kind==='Flowers'){fill('#ffe3ef');edge.forEach(([x,y])=>{for(let a=0;a<6;a++)dot(x+28*Math.cos(a),y+28*Math.sin(a),22,'#ff8fbb');dot(x,y,18,'#ffd166');});}
+ if(kind==='Ocean'){fill('#dff4ff');['#a8e0ff','#6cc7f5','#2fa6de'].forEach((col,n)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,600);
+   for(let x=0;x<=900;x+=10)g.lineTo(x,470+n*42+18*Math.sin(x/55+n*2));g.lineTo(900,600);g.fill();});}
+ if(kind==='Jungle'){fill('#e7f8df');edge.forEach(([x,y],n)=>{g.fillStyle=n%2?'#5fb54a':'#8fd36f';g.beginPath();g.ellipse(x,y,70,28,n,0,7);g.fill();});}
+ if(kind==='Space'){fill('#1d2150');for(let n=0;n<90;n++)dot(n*277%900,n*163%600,1+n%4,'#fff');dot(800,100,55,'#ffd166');dot(90,500,40,'#ff7a90');}
+ if(kind==='Sunny'){fill('#fff3c4');g.fillStyle='#ffe27a';for(let a=0;a<12;a++){g.beginPath();g.moveTo(450,300);g.arc(450,300,700,a*Math.PI/6,a*Math.PI/6+0.26);g.fill();}}
+ return c;
+}
+['Flowers','Ocean','Jungle','Space','Sunny','Plain'].forEach(name=>{
+ const b=document.createElement('button'),pic=design(name);if(name==='Plain'){const g=pic.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,600);}
+ b.append(pic,name);$('designs').appendChild(b);
+ b.onclick=()=>{
+  $('color').value=name==='Space'?'#ffffff':'#000000';
+  if(name==='Plain')return $('remove').onclick();
+  photo=design(name);reset();$('tr').value=0;$('photo').value='';$('edit').hidden=false;update();render();
+ };
+});
 
 grid=layout(total());
 render();
