@@ -16,7 +16,8 @@ select{flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #444;ba
 <div class="r"><select id="fd" title="Dhivehi font"></select><select id="fe" title="English font"></select></div>
 <div class="r"><span>Text</span><input type="range" id="ts" min="20" max="200" value="45"><input type="color" id="tc" value="#c47a06"></div>
 <div class="r"><span>Logo</span><input type="range" id="ls" min="5" max="80" value="17"><input type="color" id="lc" value="#d99a0b" title="Logo tint"><button id="tr">Original</button></div>
-<div class="r"><label class="b">Card<input type="file" id="card" accept="image/*"></label><label class="b">Logo<input type="file" id="logo" accept="image/*"></label><button id="dl">Download</button></div>
+<div class="r"><label class="b">Card<input type="file" id="card" accept="image/*"></label><label class="b">Logo<input type="file" id="logo" accept="image/*"></label></div>
+<div class="r"><button id="sh">Share</button><button id="dl">Save to gallery</button></div>
 <div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
@@ -50,7 +51,16 @@ $('tr').onclick=()=>{tint=false;draw()};
 $('card').onchange=e=>{const v=e.target.files[0];if(v)load(URL.createObjectURL(v),i=>{const k=Math.min(1,2400/Math.max(i.width,i.height));card=canvas(Math.round(i.width*k),Math.round(i.height*k));card.getContext('2d').drawImage(i,0,0,card.width,card.height);draw()})};
 $('logo').onchange=e=>{const v=e.target.files[0];if(v)load(URL.createObjectURL(v),setLogo)};
 let dls=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>dls=d);
-$('dl').onclick=()=>c.toBlob(async b=>{try{if(dls)await dls.save({filename:'greeting-card.png',data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='greeting-card.png';document.body.append(a);a.click();a.remove()}$('msg').textContent=''}catch(e){$('msg').textContent='Download was cancelled or blocked.'}});
+// built synchronously so the phone still counts it as the user's tap when the share sheet opens
+function file(){const b=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],'greeting-card.png',{type:'image/png'})}
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const say=m=>$('msg').textContent=m;
+async function download(f){if(dls)await dls.save({filename:f.name,data:f});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+async function send(save){const f=file(),can=navigator.canShare&&navigator.canShare({files:[f]});say('');
+ // iPhone can only reach Photos through the share sheet
+ if(can&&(!save||ios)){if(save)say('Choose "Save Image" to put it in Photos.');try{await navigator.share({files:[f]});return say('')}catch(e){if(e.name==='AbortError')return say('')}}
+ try{await download(f);say(save?'':'Sharing is not available here, so the card was downloaded instead.')}catch(e){say('Download was cancelled or blocked.')}}
+$('sh').onclick=()=>send(false);$('dl').onclick=()=>send(true);
 const DV=["A_Faruma", "A_Rivethi", "Bolhu-Regular", "FaagathiDheli-Regular", "FaagathiNeon-Regular", "FaaruPunk-Regular", "Fanara-Regular", "FanaraGolhi-Regular", "Faruma_Regular", "Fiyuzu-Regular", "Gurafiku-Regular", "Haluvidhaa-Regular", "Hawwa-Regular", "Kolhu-Regular", "LCDThaana-Regular", "MasnooeeMono-Regular", "MotaruDhigu-Regular", "SanguSuruhee-Regular", "Theras-Regular", "Viethaana-Bold", "ZaanaThedhu-Regular"];
 const EN=['Poppins','Montserrat','Playfair Display','Cinzel','Lobster','Dancing Script','Great Vibes'];
 DV.forEach(n=>$('fd').add(new Option(n.replace(/-Regular|_Regular/,'').replace(/[_-]/g,' '),n)));$('fd').value='Faruma_Regular';
